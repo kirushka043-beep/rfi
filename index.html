@@ -264,7 +264,8 @@ const races=[
  ["03","Гран-при этап 3","Дата уточняется"],
  ["04","Финал чемпионата","Дата уточняется"]
 ];
-document.getElementById('raceCalendar').innerHTML=races.map(r=>`<div class="race"><div class="round">${r[0]}</div><div class="race-info"><strong>${r[1]}</strong><small>${r[2]}</small></div><span class="status">TBA</span></div>`).join('');
+const raceBox=document.getElementById('raceCalendar');
+if(raceBox) raceBox.innerHTML=races.map(r=>`<div class="race"><div class="round">${r[0]}</div><div class="race-info"><strong>${r[1]}</strong><small>${r[2]}</small></div><span class="status">TBA</span></div>`).join('');
 
 const constructors=[
  ["Williams",115],["Ferrari",91],["Audi",88],["Red Bull Racing",44],["Mercedes",37],["McLaren",37],["Aston Martin",34],["Racing Bulls",32],["Cadillac",27],["Alpine",27],["Haas",8]
