@@ -272,9 +272,11 @@ document.getElementById('applyForm').addEventListener('submit',async e=>{
  btn.disabled=true;out.textContent='Отправляем заявку…';
  try{
   const nickname=String(d.get('nickname')||'').trim(),platform=String(d.get('platform')||''),contact=String(d.get('contact')||'').trim();
-  const response=await fetch(RFI_APPLICATION_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'RFI Registration',embeds:[{title:'🏁 Новая заявка пилота RFI',color:15935029,fields:[{name:'Игровой ник',value:nickname.slice(0,40),inline:true},{name:'Платформа',value:platform.slice(0,30),inline:true},{name:'Discord / контакт',value:contact.slice(0,100),inline:false}],footer:{text:'RFI — Racing For Idiots'},timestamp:new Date().toISOString()}]})});
-  const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Не удалось отправить заявку');
-  out.textContent='✓ Заявка отправлена! Администрация RFI получит её в Discord.';form.reset();
+  const payload={username:'RFI Registration',embeds:[{title:'🏁 Новая заявка пилота RFI',color:15935029,fields:[{name:'Игровой ник',value:nickname.slice(0,40),inline:true},{name:'Платформа',value:platform.slice(0,30),inline:true},{name:'Discord / контакт',value:contact.slice(0,100),inline:false}],footer:{text:'RFI — Racing For Idiots'},timestamp:new Date().toISOString()}]};
+  // Discord webhook accepts payload_json as form data. This avoids the JSON CORS preflight.
+  const body=new URLSearchParams();body.set('payload_json',JSON.stringify(payload));
+  await fetch(RFI_APPLICATION_ENDPOINT,{method:'POST',mode:'no-cors',body});
+  out.textContent='✓ Запрос отправлен. Проверьте Discord-канал администрации.';form.reset();
  }catch(err){out.textContent='Не удалось отправить: '+err.message+'. Проверьте подключение и попробуйте ещё раз.';}
  finally{btn.disabled=false;}
 });
