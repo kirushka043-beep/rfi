@@ -275,11 +275,11 @@ const drivers=[
 function toggleAllRules(open){document.querySelectorAll('.rb-article').forEach(el=>el.open=open)}
 function openModal(){document.getElementById('applyModal').classList.add('open')}
 function closeModal(){document.getElementById('applyModal').classList.remove('open')}
-const RFI_APPLICATION_ENDPOINT = 'https://discord.com/api/webhooks/1584596739892060210/yW52VP2Z7g-oony7ftF4M735rMQ4H7wT0btUrC_a-wr7rg8pLLKRRC8IyWpv9xKMB-b-?wait=true';
+const RFI_APPLICATION_ENDPOINT = 'https://discord.com/api/webhooks/1584600983101645074/UXzJSOkljoY6Z0R7esC24CQ7gvPDcHjlShFBpgt9Up0uaYs878ZCHne5fNO9A6YfC___?wait=true';
 document.getElementById('applyForm').addEventListener('submit',async e=>{
  e.preventDefault();const form=e.currentTarget;const d=new FormData(form);const out=document.getElementById('formMsg');const btn=form.querySelector('button[type="submit"]');
  if(d.get('website')) return;
- btn.disabled=true;out.textContent='Отправляем заявку…';
+ btn.disabled=true;out.classList.remove('success');out.textContent='Отправляем заявку…';
  try{
   const nickname=String(d.get('nickname')||'').trim(),platform=String(d.get('platform')||''),contact=String(d.get('contact')||'').trim(),experience=String(d.get('experience')||'').trim(),rules=String(d.get('rules')||'');
   if(!experience||!rules){out.textContent='Заполни опыт и ответь на вопрос о регламенте.';btn.disabled=false;return;}
@@ -287,7 +287,8 @@ document.getElementById('applyForm').addEventListener('submit',async e=>{
   // Discord accepts payload_json as multipart/form-data; the browser adds the boundary.
   const body=new FormData();
   body.append('payload_json',JSON.stringify(payload));
-  await fetch(RFI_APPLICATION_ENDPOINT,{method:'POST',mode:'no-cors',body});
+  const res=await fetch(RFI_APPLICATION_ENDPOINT,{method:'POST',body});
+  if(!res.ok) throw new Error('Discord ответил кодом '+res.status);
   out.textContent='Заявка отправлена';out.classList.add('success');form.reset();
  }catch(err){out.textContent='Не удалось отправить: '+err.message+'. Проверьте подключение и попробуйте ещё раз.';}
  finally{btn.disabled=false;}
