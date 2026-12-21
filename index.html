@@ -245,8 +245,8 @@ body{font-feature-settings:"ss01" on; text-rendering:optimizeLegibility}button,i
 </main>
 <footer><div class="wrap foot"><span>© 2026 RFI — Racing For Idiots</span><span>Fan-made F1 26 racing league · Not affiliated with EA SPORTS or Formula 1</span></div></footer>
 
-<div class="modal" id="applyModal" onclick="if(event.target===this)closeModal()"><div class="modal-box"><button class="close" onclick="closeModal()">×</button><div class="kicker">RFI / Driver application</div><h2>Заявка пилота</h2><p>Заполни данные. Эта демо-форма пока не отправляет заявку на сервер — подключи Discord, почту или свой backend.</p>
-<form id="applyForm"><div class="field"><label>Твой игровой ник</label><input required name="nickname" placeholder="Например, RFI_Racer"></div><div class="field"><label>Платформа</label><select name="platform"><option>PC</option><option>PlayStation</option><option>Xbox</option></select></div><div class="field"><label>Discord / контакт</label><input required name="contact" placeholder="Ник или ссылка"></div><button class="btn" type="submit">Подготовить заявку ↗</button><div class="form-msg" id="formMsg">После заполнения появится текст заявки, который можно скопировать и отправить организаторам.</div></form></div></div>
+<div class="modal" id="applyModal" onclick="if(event.target===this)closeModal()"><div class="modal-box"><button class="close" onclick="closeModal()">×</button><div class="kicker">RFI / Driver application</div><h2>Заявка пилота</h2><p>Заполни данные пилота. Заявка автоматически отправится администрации RFI в Discord.</p>
+<form id="applyForm"><div class="field"><label>Твой игровой ник</label><input required name="nickname" placeholder="Например, RFI_Racer"></div><div class="field"><label>Платформа</label><select name="platform"><option>PC</option><option>PlayStation</option><option>Xbox</option></select></div><div class="field"><label>Discord / контакт</label><input required name="contact" placeholder="Ник или ссылка"></div><input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px"/><button class="btn" type="submit">Отправить заявку ↗</button><div class="form-msg" id="formMsg" aria-live="polite">Заявка будет отправлена администрации в Discord.</div></form></div></div>
 <script>
 const races=[
  ["01","Открытие сезона","Дата уточняется"],
@@ -265,11 +265,18 @@ const drivers=[
 function toggleAllRules(open){document.querySelectorAll('.rb-article').forEach(el=>el.open=open)}
 function openModal(){document.getElementById('applyModal').classList.add('open')}
 function closeModal(){document.getElementById('applyModal').classList.remove('open')}
-document.getElementById('applyForm').addEventListener('submit',e=>{
- e.preventDefault();const d=new FormData(e.target);
- const msg=`Заявка в RFI\\nНик: ${d.get('nickname')}\\nПлатформа: ${d.get('platform')}\\nКонтакт: ${d.get('contact')}`;
- const out=document.getElementById('formMsg');out.textContent='Заявка подготовлена. Скопируй текст ниже и отправь организаторам: '+msg;
- if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(msg).catch(()=>{});
+const RFI_APPLICATION_ENDPOINT = 'https://discord.com/api/webhooks/1584590402340519987/P6LTb4W4OdPZ_JhhK9t7nGHoz4MxKcmC_LBntwnajLN3XiET9By3hFRG_IGJzOCJupwa?wait=true';
+document.getElementById('applyForm').addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget;const d=new FormData(form);const out=document.getElementById('formMsg');const btn=form.querySelector('button[type="submit"]');
+ if(d.get('website')) return;
+ btn.disabled=true;out.textContent='Отправляем заявку…';
+ try{
+  const nickname=String(d.get('nickname')||'').trim(),platform=String(d.get('platform')||''),contact=String(d.get('contact')||'').trim();
+  const response=await fetch(RFI_APPLICATION_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'RFI Registration',embeds:[{title:'🏁 Новая заявка пилота RFI',color:15935029,fields:[{name:'Игровой ник',value:nickname.slice(0,40),inline:true},{name:'Платформа',value:platform.slice(0,30),inline:true},{name:'Discord / контакт',value:contact.slice(0,100),inline:false}],footer:{text:'RFI — Racing For Idiots'},timestamp:new Date().toISOString()}]})});
+  const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Не удалось отправить заявку');
+  out.textContent='✓ Заявка отправлена! Администрация RFI получит её в Discord.';form.reset();
+ }catch(err){out.textContent='Не удалось отправить: '+err.message+'. Проверьте подключение и попробуйте ещё раз.';}
+ finally{btn.disabled=false;}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 </script>
